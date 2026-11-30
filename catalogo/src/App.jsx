@@ -462,15 +462,17 @@ function CartDrawer({ onClose }) {
   const [nombre, setNombre] = useState(() => getCliente())
   const [telefono, setTelefonoForm] = useState(() => getTelefono())
   const [enviando, setEnviando] = useState(false)
-  const emailOk = emailValido(email)
+  const emailLleno = emailValido(email)                 // correo presente y válido
+  // Correo: OPCIONAL. Solo bloquea si lo escriben mal; vacío es válido para pedir.
+  const emailOk = !email.trim() || emailLleno
   const nombreOk = nombre.trim().length >= 2
   // Teléfono: opcional para pedir. Si lo escriben, debe ser válido (no bloquea si está vacío).
   const telOk = !telefono.trim() || telefonoValido(telefono)
-  const puedePedir = emailOk && nombreOk && telOk && !enviando
+  const puedePedir = nombreOk && emailOk && telOk && !enviando
   useBodyLock(true)
 
   useEffect(() => {
-    if (!emailOk) return
+    if (!emailLleno) return
     let cancel = false
     const t = setTimeout(async () => {
       const row = await buscarClientePorEmail(email)
@@ -485,7 +487,7 @@ function CartDrawer({ onClose }) {
       }
     }, 350)
     return () => { cancel = true; clearTimeout(t) }
-  }, [email, emailOk]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [email, emailLleno]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const guardarDespues = async () => {
     if (!usuario?.email) return
@@ -527,14 +529,14 @@ function CartDrawer({ onClose }) {
               </div>
             ))}
             <div style={{ padding: '14px 16px' }}>
-              <label style={{ fontSize: '0.82rem', color: 'var(--selva)', fontWeight: 700 }}>Correo *</label>
-              <input type="email" value={email} onChange={e => { setEmailForm(e.target.value); setEmail(e.target.value.trim().toLowerCase()) }} placeholder="tu@correo.com"
-                style={{ width: '100%', marginTop: 6, padding: 11, borderRadius: 10, border: `1.5px solid ${emailOk ? 'var(--crema-oscuro)' : 'var(--dorado)'}`, font: 'inherit' }} />
-              {!emailOk && <div style={{ fontSize: '0.76rem', color: 'var(--tierra)', marginTop: 4 }}>Necesitamos tu correo para el pedido.</div>}
-              <label style={{ fontSize: '0.82rem', color: 'var(--selva)', fontWeight: 700, display: 'block', marginTop: 12 }}>Tu nombre *</label>
+              <label style={{ fontSize: '0.82rem', color: 'var(--selva)', fontWeight: 700 }}>Tu nombre *</label>
               <input value={nombre} onChange={e => { setNombre(e.target.value); setCliente(e.target.value.trim()) }} placeholder="¿Con quién tenemos el gusto?"
                 style={{ width: '100%', marginTop: 6, padding: 11, borderRadius: 10, border: `1.5px solid ${nombreOk ? 'var(--crema-oscuro)' : 'var(--dorado)'}`, font: 'inherit' }} />
               {!nombreOk && <div style={{ fontSize: '0.76rem', color: 'var(--tierra)', marginTop: 4 }}>Escribe tu nombre para que sepamos quién hace el pedido.</div>}
+              <label style={{ fontSize: '0.82rem', color: 'var(--selva)', fontWeight: 700, display: 'block', marginTop: 12 }}>Correo <span style={{ fontWeight: 400, color: 'var(--texto-suave)' }}>(opcional)</span></label>
+              <input type="email" value={email} onChange={e => { setEmailForm(e.target.value); setEmail(e.target.value.trim().toLowerCase()) }} placeholder="tu@correo.com"
+                style={{ width: '100%', marginTop: 6, padding: 11, borderRadius: 10, border: `1.5px solid ${emailOk ? 'var(--crema-oscuro)' : 'var(--dorado)'}`, font: 'inherit' }} />
+              {!emailOk && <div style={{ fontSize: '0.76rem', color: 'var(--tierra)', marginTop: 4 }}>Ese correo no parece válido (o déjalo vacío).</div>}
               <label style={{ fontSize: '0.82rem', color: 'var(--selva)', fontWeight: 700, display: 'block', marginTop: 12 }}>Teléfono / WhatsApp <span style={{ fontWeight: 400, color: 'var(--texto-suave)' }}>(opcional)</span></label>
               <input type="tel" inputMode="tel" value={telefono} onChange={e => { setTelefonoForm(e.target.value); setTelefono(e.target.value.trim()) }} placeholder="Ej: 300 123 4567"
                 style={{ width: '100%', marginTop: 6, padding: 11, borderRadius: 10, border: `1.5px solid ${telOk ? 'var(--crema-oscuro)' : 'var(--dorado)'}`, font: 'inherit' }} />
